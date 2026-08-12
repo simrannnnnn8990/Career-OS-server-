@@ -46,12 +46,19 @@ export const saveRoadmap = async (
         user: userId,
       },
     },
+    // {
+    //   new: true,
+    //   upsert: true,
+    //   runValidators: true,
+    //   setDefaultsOnInsert: true,
+    // }
+
     {
-      new: true,
-      upsert: true,
-      runValidators: true,
-      setDefaultsOnInsert: true,
-    }
+  returnDocument: "after",
+  upsert: true,
+  runValidators: true,
+  setDefaultsOnInsert: true,
+}
   );
 
   return roadmap;
@@ -106,10 +113,14 @@ export const updateRoadmapStep = async (
     {
       $set: updateFields,
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!roadmap) {

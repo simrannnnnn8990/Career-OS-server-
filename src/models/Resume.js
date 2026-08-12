@@ -190,6 +190,9 @@ const resumeSchema = new mongoose.Schema(
   }
 );
 
-const Resume = mongoose.model("Resume", resumeSchema);
+// const Resume = mongoose.model("Resume", resumeSchema);
+const Resume =
+  mongoose.models.Resume ||
+  mongoose.model("Resume", resumeSchema);
 
 export default Resume;

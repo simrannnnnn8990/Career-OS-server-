@@ -15,13 +15,19 @@ const sanitizeSkillData = (data = {}) => {
   const sanitized = {};
 
   for (const field of allowedFields) {
-    if (Object.prototype.hasOwnProperty.call(data, field)) {
+    if (
+      Object.prototype.hasOwnProperty.call(data, field)
+    ) {
       sanitized[field] = data[field];
     }
   }
 
   if (typeof sanitized.name === "string") {
     sanitized.name = sanitized.name.trim();
+  }
+
+  if (typeof sanitized.category === "string") {
+    sanitized.category = sanitized.category.trim();
   }
 
   if (typeof sanitized.notes === "string") {
@@ -31,8 +37,25 @@ const sanitizeSkillData = (data = {}) => {
   return sanitized;
 };
 
-export const createSkill = async (userId, skillData) => {
+export const createSkill = async (
+  userId,
+  skillData = {}
+) => {
   const data = sanitizeSkillData(skillData);
+
+  if (!data.name) {
+    throw new ApiError(
+      400,
+      "Skill name is required"
+    );
+  }
+
+  if (!data.category) {
+    throw new ApiError(
+      400,
+      "Skill category is required"
+    );
+  }
 
   const existingSkill = await Skill.findOne({
     user: userId,
@@ -40,7 +63,10 @@ export const createSkill = async (userId, skillData) => {
   }).lean();
 
   if (existingSkill) {
-    throw new ApiError(400, "Skill already exists");
+    throw new ApiError(
+      400,
+      "Skill already exists"
+    );
   }
 
   return Skill.create({
@@ -50,31 +76,43 @@ export const createSkill = async (userId, skillData) => {
 };
 
 export const getSkills = async (userId) => {
-  return Skill.find({ user: userId })
-    .sort({ createdAt: -1 })
+  return Skill.find({
+    user: userId,
+  })
+    .sort({
+      createdAt: -1,
+    })
     .lean();
 };
 
 export const updateSkill = async (
   userId,
   skillId,
-  skillData
+  skillData = {}
 ) => {
   if (!mongoose.Types.ObjectId.isValid(skillId)) {
-    throw new ApiError(400, "Invalid skill ID");
+    throw new ApiError(
+      400,
+      "Invalid skill ID"
+    );
   }
 
   const data = sanitizeSkillData(skillData);
 
   if (Object.keys(data).length === 0) {
-    throw new ApiError(400, "No valid fields to update");
+    throw new ApiError(
+      400,
+      "No valid fields to update"
+    );
   }
 
   if (data.name) {
     const existingSkill = await Skill.findOne({
       user: userId,
       name: data.name,
-      _id: { $ne: skillId },
+      _id: {
+        $ne: skillId,
+      },
     }).lean();
 
     if (existingSkill) {
@@ -93,22 +131,35 @@ export const updateSkill = async (
     {
       $set: data,
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!skill) {
-    throw new ApiError(404, "Skill not found");
+    throw new ApiError(
+      404,
+      "Skill not found"
+    );
   }
 
   return skill;
 };
 
-export const deleteSkill = async (userId, skillId) => {
+export const deleteSkill = async (
+  userId,
+  skillId
+) => {
   if (!mongoose.Types.ObjectId.isValid(skillId)) {
-    throw new ApiError(400, "Invalid skill ID");
+    throw new ApiError(
+      400,
+      "Invalid skill ID"
+    );
   }
 
   const skill = await Skill.findOneAndDelete({
@@ -117,7 +168,10 @@ export const deleteSkill = async (userId, skillId) => {
   });
 
   if (!skill) {
-    throw new ApiError(404, "Skill not found");
+    throw new ApiError(
+      404,
+      "Skill not found"
+    );
   }
 
   return {

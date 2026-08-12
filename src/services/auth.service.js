@@ -3,9 +3,18 @@ import ApiError from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 
 export const registerUser = async (userData) => {
-  const { name, email, phone, password } = userData;
+  const {
+  name,
+  email,
+  phone,
+  password,
+} = userData;
 
-  const existingUser = await User.findOne({ email });
+const normalizedEmail = email.trim().toLowerCase();
+
+  const existingUser = await User.findOne({
+  email: normalizedEmail,
+});
 
   if (existingUser) {
     throw new ApiError(400, "Email already registered");
@@ -13,19 +22,27 @@ export const registerUser = async (userData) => {
 
   const createdUser = await User.create({
   name,
-  email,
+  email: normalizedEmail,
   phone,
   password,
 });
 
-const user = await User.findById(createdUser._id);
+const user = await User.findById(
+  createdUser._id
+).select("-password");
 
 return user;
 
 };
 
 export const loginUser = async ({ email, password }) => {
-  const user = await User.findOne({ email }).select("+password");
+  // const user = await User.findOne({ email }).select("+password");
+  const normalizedEmail =
+  email.trim().toLowerCase();
+
+const user = await User.findOne({
+  email: normalizedEmail,
+}).select("+password");
 
   if (!user) {
     throw new ApiError(400, "Invalid email or password");
@@ -41,7 +58,8 @@ export const loginUser = async ({ email, password }) => {
     { id: user._id },
     process.env.JWT_SECRET,
     {
-      expiresIn: "7d",
+      expiresIn:
+process.env.JWT_EXPIRES_IN || "7d",
     }
   );
 
@@ -54,10 +72,19 @@ export const loginUser = async ({ email, password }) => {
 };
 
 export const updateProfile = async (userId, profileData) => {
-  const { name, email, phone, location } = profileData;
+  // const { name, email, phone, location } = profileData;
+  const {
+  name,
+  email,
+  phone,
+  location,
+} = profileData;
+
+const normalizedEmail =
+email.trim().toLowerCase();
 
   const existingUser = await User.findOne({
-    email,
+   email: normalizedEmail, 
     _id: { $ne: userId },
   });
 
@@ -73,10 +100,14 @@ export const updateProfile = async (userId, profileData) => {
       phone,
       location,
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!user) {
@@ -123,10 +154,15 @@ export const updatePreferences = async (
         weeklyReport: preferencesData.weeklyReport,
       },
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
+
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!user) {

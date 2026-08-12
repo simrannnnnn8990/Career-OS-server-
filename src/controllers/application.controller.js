@@ -5,7 +5,7 @@ import {
   getApplications,
   updateApplication,
 } from "../services/application.service.js";
-
+import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 
 export const createApplicationController = async (
@@ -14,6 +14,17 @@ export const createApplicationController = async (
   next
 ) => {
   try {
+    if (!req.body.company?.trim()) {
+  return next(
+    new ApiError(400, "Company is required")
+  );
+}
+
+if (!req.body.role?.trim()) {
+  return next(
+    new ApiError(400, "Role is required")
+  );
+}
     const application = await createApplication(
       req.user._id,
       req.body
@@ -37,18 +48,28 @@ export const getApplicationsController = async (
   next
 ) => {
   try {
-    const applications = await getApplications(
-      req.user._id
-    );
+//     const applications = await getApplications(
+//       req.user._id
+//     );
 
-    return res.status(200).json(
+//     return res.status(200).json(
+//   new ApiResponse(
+//     200,
+//     {
+//       deleted: true,
+//       id: req.params.id,
+//     },
+//     "Application deleted successfully"
+//   )
+// );
+
+const applications = await getApplications(req.user._id);
+
+return res.status(200).json(
   new ApiResponse(
     200,
-    {
-      deleted: true,
-      id: req.params.id,
-    },
-    "Application deleted successfully"
+    applications,
+    "Applications fetched successfully"
   )
 );
   } catch (error) {

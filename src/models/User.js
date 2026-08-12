@@ -26,6 +26,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+      match: [
+        /^[6-9]\d{9}$/,
+        "Enter a valid phone number",
+      ],
     },
 
     location: {
@@ -37,7 +41,10 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: [8, "Password must be at least 8 characters"],
+      minlength: [
+        8,
+        "Password must be at least 8 characters",
+      ],
       select: false,
     },
 
@@ -58,47 +65,57 @@ const userSchema = new mongoose.Schema(
     },
 
     preferences: {
-  emailNotifications: {
-    type: Boolean,
-    default: true,
-  },
-  
+      emailNotifications: {
+        type: Boolean,
+        default: true,
+      },
 
-  darkMode: {
-    type: Boolean,
-    default: false,
-  },
+      darkMode: {
+        type: Boolean,
+        default: false,
+      },
 
-  weeklyReport: {
-    type: Boolean,
-    default: true,
-  },
-},
+      weeklyReport: {
+        type: Boolean,
+        default: true,
+      },
+    },
 
-profileImage: {
-  type: String,
-  default: "",
-},
+    profileImage: {
+      type: String,
+      default: "",
+    },
 
-profileImagePublicId: {
-  type: String,
-  default: "",
-},
-
+    profileImagePublicId: {
+      type: String,
+      default: "",
+    },
   },
   {
     timestamps: true,
   }
 );
 
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) {
+    return next();
+  }
 
-  this.password = await bcrypt.hash(this.password, 12);
+  this.password = await bcrypt.hash(
+    this.password,
+    12
+  );
+
+  next();
 });
 
-userSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
+userSchema.methods.comparePassword = async function (
+  candidatePassword
+) {
+  return bcrypt.compare(
+    candidatePassword,
+    this.password
+  );
 };
 
 const User = mongoose.model("User", userSchema);

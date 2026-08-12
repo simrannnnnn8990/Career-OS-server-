@@ -51,10 +51,14 @@ export const uploadProfileImage = async (
       profileImage: result.secure_url,
       profileImagePublicId: result.public_id,
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!user) {

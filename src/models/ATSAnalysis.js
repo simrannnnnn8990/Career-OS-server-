@@ -70,6 +70,8 @@ const atsAnalysisSchema = new mongoose.Schema(
         default: 0,
       },
 
+      
+
       projects: {
         type: Number,
         min: 0,
@@ -83,6 +85,20 @@ const atsAnalysisSchema = new mongoose.Schema(
         max: 100,
         default: 0,
       },
+
+      contact: {
+  type: Number,
+  min: 0,
+  max: 100,
+  default: 0,
+},
+
+keywords: {
+  type: Number,
+  min: 0,
+  max: 100,
+  default: 0,
+},
     },
   },
   {

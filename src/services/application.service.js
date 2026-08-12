@@ -20,7 +20,13 @@ const allowedApplicationFields = [
 const sanitizeApplicationData = (applicationData = {}) => {
   return allowedApplicationFields.reduce((sanitizedData, field) => {
     if (applicationData[field] !== undefined) {
-      sanitizedData[field] = applicationData[field];
+      // sanitizedData[field] = applicationData[field];
+      const value = applicationData[field];
+
+sanitizedData[field] =
+  typeof value === "string"
+    ? value.trim()
+    : value;
     }
 
     return sanitizedData;
@@ -103,10 +109,14 @@ export const updateApplication = async (
     {
       $set: sanitizedData,
     },
+    // {
+    //   new: true,
+    //   runValidators: true,
+    // }
     {
-      new: true,
-      runValidators: true,
-    }
+  returnDocument: "after",
+  runValidators: true,
+}
   );
 
   if (!application) {

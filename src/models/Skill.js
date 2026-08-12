@@ -9,10 +9,11 @@ const skillSchema = new mongoose.Schema(
       index: true,
     },
 
-    name: {
+   name: {
   type: String,
   required: [true, "Skill name is required"],
   trim: true,
+  lowercase: true,
   minlength: 2,
   maxlength: 60,
 },
