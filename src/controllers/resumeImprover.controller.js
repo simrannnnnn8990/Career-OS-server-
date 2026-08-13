@@ -9,6 +9,12 @@ export const improveResumeController = async (
   next
 ) => {
   try {
+    const { targetRole, jobDescription } = req.body;
+
+    if (!targetRole?.trim()) {
+      throw new ApiError(400, "Target role is required.");
+    }
+
     const resume = await Resume.findOne({
       user: req.user._id,
     });
@@ -17,7 +23,11 @@ export const improveResumeController = async (
       throw new ApiError(404, "Resume not found.");
     }
 
-    const improvedResume = await improveResume(resume);
+    const improvedResume = await improveResume(
+      resume,
+      targetRole.trim(),
+      jobDescription?.trim() || ""
+    );
 
     return res.json(
       new ApiResponse(

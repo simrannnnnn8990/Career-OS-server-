@@ -10,6 +10,76 @@ const cleanJsonResponse = (text = "") => {
   return JSON.parse(cleanedText);
 };
 
+const sleep = (ms) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+const generateWithRetry = async (prompt) => {
+  const models = [
+    "gemini-flash-latest",
+];
+
+  let lastError = null;
+
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        console.log(
+          `[Gemini] Model: ${model} | Attempt: ${attempt}`
+        );
+
+        const result =
+          await genAI.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              temperature: 0.3,
+              responseMimeType: "application/json",
+            },
+          });
+
+        if (!result?.text) {
+          throw new Error(
+            "Gemini returned an empty response"
+          );
+        }
+
+        return result;
+      } catch (error) {
+        lastError = error;
+
+        console.error(
+          `[Gemini] ${model} attempt ${attempt} failed:`,
+          error?.message
+        );
+
+        const status =
+          error?.status ||
+          error?.statusCode ||
+          error?.response?.status;
+
+        // Retry only temporary availability/rate-limit errors
+        if (
+          status === 503 ||
+          status === 429 ||
+          status === 500
+        ) {
+          if (attempt < 2) {
+            await sleep(1500 * attempt);
+            continue;
+          }
+
+          break;
+        }
+
+        // Don't retry authentication / bad-request errors
+        throw error;
+      }
+    }
+  }
+
+  throw lastError;
+};
+
 export const improveResumeWithAI = async ({
   resume,
   targetRole,
@@ -83,14 +153,16 @@ ${JSON.stringify(resume)}
 `;
 
   try {
-    const result = await genAI.models.generateContent({
-      model: "gemini-flash-latest",
-      contents: prompt,
-      config: {
-        temperature: 0.3,
-        responseMimeType: "application/json",
-      },
-    });
+    // const result = await genAI.models.generateContent({
+    //   model: "gemini-flash-latest",
+    //   contents: prompt,
+    //   config: {
+    //     temperature: 0.3,
+    //     responseMimeType: "application/json",
+    //   },
+    // });
+
+    const result = await generateWithRetry(prompt);
 
     const responseText = result.text;
 
